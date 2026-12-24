@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>骚扰电话号码查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            max-width: 1920px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f7fa;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin: 8px 0 16px;
+            font-weight: 600;
+        }
+
+        .search-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        #tel {
+            padding: 22px 15px;
+            font-size: 26px;
+            width: 800px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-right: 10px;
+            transition: border-color 0.3s;
+        }
+
+        #tel:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .tijiao {
+            padding: 12px 25px;
+            font-size: 16px;
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .tijiao:hover {
+            background: #3367d6;
+        }
+
+        .search-box input.tijiao {
+            min-width: 140px;
+        }
+
+        .config-btn {
+            margin-left: 10px;
+            min-width: 240px;
+            background: #eef1f6;
+            color: #4285f4;
+            border: 1px solid #cfd8e6;
+        }
+
+        .config-btn:hover {
+            background: #e2e8f3;
+        }
+
+        .history-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f0f2f5;
+            text-align: left;
+        }
+
+        .history-bar[hidden] {
+            display: none;
+        }
+
+        .history-label {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .history-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            font-size: 15px;
+            color: #555;
+            background: #f0f2f5;
+            border: 1px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .history-chip:hover {
+            background: #e4e9f2;
+        }
+
+        .history-count {
+            padding: 1px 8px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: white;
+            background: #4285f4;
+            border-radius: 10px;
+        }
+
+        .history-toggle {
+            padding: 0 4px;
+            font-size: 13px;
+            color: #4285f4;
+            background: none;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .history-toggle:hover {
+            text-decoration: underline;
+        }
+
+        .history-clear {
+            padding: 0 4px;
+            font-size: 13px;
+            color: #888;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .history-clear:hover {
+            color: #4285f4;
+            text-decoration: underline;
+        }
+
+        .modal-mask {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 10;
+        }
+
+        .modal-mask.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 560px;
+            max-width: calc(100% - 40px);
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 20px;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .modal h2 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .engine-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .engine-tools button {
+            padding: 0 4px;
+            font-size: 14px;
+            color: #4285f4;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .engine-tools button:hover {
+            text-decoration: underline;
+        }
+
+        .engine-tools button:disabled {
+            color: #bbb;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        .engine-tools button + button {
+            margin-left: 8px;
+        }
+
+        .engine-columns {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .column-chip {
+            padding: 6px 14px;
+            font-size: 14px;
+            color: #555;
+            background: #f0f2f5;
+            border: 1px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .column-chip:hover {
+            background: #e4e9f2;
+        }
+
+        .column-chip.active {
+            color: #4285f4;
+            background: #e8f0fe;
+            border-color: #4285f4;
+            font-weight: 500;
+        }
+
+        .engine-group {
+            margin-bottom: 16px;
+        }
+
+        .engine-group-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .engine-group-title {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .group-select-btn {
+            padding: 0 4px;
+            font-size: 14px;
+            color: #4285f4;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .group-select-btn:hover {
+            text-decoration: underline;
+        }
+
+        .group-select-btn:disabled {
+            color: #bbb;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        .engine-list {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .engine-chip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 4px;
+            white-space: nowrap;
+            font-size: 16px;
+            color: #555;
+            background: #f0f2f5;
+            border: 1px solid transparent;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .engine-chip:hover {
+            background: #e4e9f2;
+        }
+
+        .engine-chip.active {
+            color: #4285f4;
+            background: #e8f0fe;
+            border-color: #4285f4;
+            font-weight: 500;
+        }
+
+        .engine-order {
+            margin-bottom: 16px;
+        }
+
+        .engine-order .engine-group-title {
+            margin-bottom: 10px;
+        }
+
+        .order-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .order-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            font-size: 14px;
+            color: #555;
+            background: #f0f2f5;
+            border: 1px solid transparent;
+            border-radius: 18px;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.2s;
+        }
+
+        .order-chip:hover {
+            background: #e4e9f2;
+        }
+
+        .order-chip.dragging {
+            opacity: 0.4;
+            cursor: grabbing;
+        }
+
+        .order-index {
+            font-size: 13px;
+            color: #4285f4;
+        }
+
+        .order-empty {
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .cancel-btn {
+            background: #eef1f6;
+            color: #666;
+        }
+
+        .cancel-btn:hover {
+            background: #e2e8f3;
+        }
+
+        .frames-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .frame-wrapper {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .frame-title {
+            padding: 12px 15px;
+            background: #f0f2f5;
+            color: #555;
+            font-weight: 500;
+            border-bottom: 1px solid #eee;
+
+            a {
+                font-weight: 600;
+                padding: 0 5px;
+                color: #555;
+                text-decoration: none;
+
+                &:hover, &:active {
+                    color: #333;
+                    text-decoration: underline;
+                }
+            }
+        }
+
+        .dianhuacha {
+            width: 100%;
+            height: 500px;
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            .frames-container {
+                grid-template-columns: 1fr;
+            }
+
+            #tel {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+
+            .tijiao {
+                width: 100%;
+            }
+
+            .config-btn {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+
+            .modal-actions .tijiao {
+                width: auto;
+                margin-top: 0;
+            }
+
+            .dianhuacha {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+<h1>骚扰电话号码查询</h1>
+<div class="search-box">
+    <form action="" method="get" id="myform">
+        输入电话号码:
+        <input name="tel" id="tel" value="" size="20" maxlength="20" autofocus placeholder="请输入要查询的电话号码">
+        <input type="submit" value="查询" class="tijiao"/>
+        <button type="button" id="configBtn" class="tijiao config-btn">配置搜索网站</button>
+    </form>
+    <div class="history-bar" id="historyBar" hidden>
+        <span class="history-label">最近查询</span>
+        <div class="history-list" id="historyList"></div>
+        <button type="button" class="history-toggle" id="historyToggleBtn" hidden>展开全部</button>
+        <button type="button" class="history-clear" id="historyClearBtn">清空</button>
+    </div>
+</div>
+<div class="frames-container"></div>
+<div class="modal-mask" id="configMask">
+    <div class="modal">
+        <h2>选择要展示的搜索网站</h2>
+        <div class="engine-toolbar">
+            <span id="engineCount"></span>
+        </div>
+        <div class="engine-columns" id="engineColumns"></div>
+        <div id="engineList"></div>
+        <div class="engine-order" id="engineOrder"></div>
+        <div class="modal-footer">
+            <div class="engine-tools">
+                <button type="button" id="selectAllBtn">全部全选</button>
+                <button type="button" id="clearAllBtn">取消全选</button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="cancelBtn" class="tijiao cancel-btn">取消</button>
+                <button type="button" id="saveBtn" class="tijiao">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // 可选的搜索网站，id 与本地保存的勾选项一一对应
+    const ENGINE_LIST = [
+        {
+            id: 'baidu',
+            name: '百度搜索',
+            group: '搜索网站',
+            home: 'https://m.baidu.com/',
+            search: (keyword) => `https://m.baidu.com/s?wd=${keyword}`
+        },
+        {
+            id: 'sogou',
+            name: '搜狗搜索',
+            group: '搜索网站',
+            home: 'https://wap.sogou.com/',
+            search: (keyword) => `https://wap.sogou.com/web/searchList.jsp?keyword=${keyword}`
+        },
+        {
+            id: 'so360',
+            name: '360搜索',
+            group: '搜索网站',
+            home: 'https://m.so.com/',
+            search: (keyword) => `https://m.so.com/s?q=${keyword}`
+        },
+        {
+            id: 'bing',
+            name: '必应搜索',
+            group: '搜索网站',
+            home: 'https://cn.bing.com/',
+            search: (keyword) => `https://cn.bing.com/search?q=${keyword}`
+        },
+        {
+            id: 'sm',
+            name: '神马搜索',
+            group: '搜索网站',
+            home: 'https://m.sm.cn/',
+            search: (keyword) => `https://m.sm.cn/s?q=${keyword}`
+        },
+        {
+            id: 'quark',
+            name: '夸克搜索',
+            group: '搜索网站',
+            home: 'https://quark.sm.cn/',
+            search: (keyword) => `https://quark.sm.cn/s?q=${keyword}`
+        },
+        {
+            id: 'toutiao',
+            name: '头条搜索',
+            group: '搜索网站',
+            home: 'https://so.toutiao.com/',
+            search: (keyword) => `https://so.toutiao.com/search?keyword=${keyword}`
+        },
+        {
+            id: 'google',
+            name: '谷歌搜索',
+            group: '搜索网站',
+            home: 'https://www.google.com/',
+            search: (keyword) => `https://www.google.com/search?q=${keyword}`
+        },
+        {
+            id: 'duckduckgo',
+            name: 'DuckDuckGo',
+            group: '搜索网站',
+            home: 'https://html.duckduckgo.com/html/',
+            search: (keyword) => `https://html.duckduckgo.com/html/?q=${keyword}`
+        },
+        {
+            id: 'yandex',
+            name: 'Yandex',
+            group: '搜索网站',
+            home: 'https://yandex.com/',
+            search: (keyword) => `https://yandex.com/search/?text=${keyword}`
+        },
+        {
+            id: 'yahoo',
+            name: 'Yahoo',
+            group: '搜索网站',
+            home: 'https://search.yahoo.com/',
+            search: (keyword) => `https://search.yahoo.com/search?p=${keyword}`
+        },
+        {
+            id: 'weibo',
+            name: '微博搜索',
+            group: '社交平台',
+            home: 'https://s.weibo.com/',
+            search: (keyword) => `https://s.weibo.com/weibo?q=${keyword}`
+        },
+        {
+            id: 'zhihu',
+            name: '知乎搜索',
+            group: '社交平台',
+            home: 'https://www.zhihu.com/',
+            search: (keyword) => `https://www.zhihu.com/search?type=content&q=${keyword}`
+        },
+        {
+            id: 'xiaohongshu',
+            name: '小红书搜索',
+            group: '社交平台',
+            home: 'https://www.xiaohongshu.com/',
+            search: (keyword) => `https://www.xiaohongshu.com/search_result?keyword=${keyword}`
+        },
+        {
+            id: 'tieba',
+            name: '百度贴吧',
+            group: '社交平台',
+            home: 'https://tieba.baidu.com/',
+            search: (keyword) => `https://tieba.baidu.com/f/search/res?ie=utf-8&qw=${keyword}`
+        },
+        {
+            id: 'douban',
+            name: '豆瓣搜索',
+            group: '社交平台',
+            home: 'https://www.douban.com/',
+            search: (keyword) => `https://www.douban.com/search?q=${keyword}`
+        },
+        {
+            id: 'douyin',
+            name: '抖音搜索',
+            group: '视频网站',
+            home: 'https://www.douyin.com/',
+            search: (keyword) => `https://www.douyin.com/search/${keyword}`
+        },
+        {
+            id: 'bilibili',
+            name: '哔哩哔哩',
+            group: '视频网站',
+            home: 'https://www.bilibili.com/',
+            search: (keyword) => `https://search.bilibili.com/all?keyword=${keyword}`
+        },
+        {
+            id: 'kuaishou',
+            name: '快手搜索',
+            group: '视频网站',
+            home: 'https://www.kuaishou.com/',
+            search: (keyword) => `https://www.kuaishou.com/search/video?searchKey=${keyword}`
+        },
+        {
+            id: 'aiqicha',
+            name: '爱企查',
+            group: '企业查询',
+            home: 'https://aiqicha.baidu.com/',
+            search: (keyword) => `https://aiqicha.baidu.com/s?q=${keyword}`
+        },
+        {
+            id: 'tianyancha',
+            name: '天眼查',
+            group: '企业查询',
+            home: 'https://www.tianyancha.com/',
+            search: (keyword) => `https://www.tianyancha.com/search?key=${keyword}`
+        },
+        {
+            id: 'qcc',
+            name: '企查查',
+            group: '企业查询',
+            home: 'https://www.qcc.com/',
+            search: (keyword) => `https://www.qcc.com/web/search?key=${keyword}`
+        },
+        {
+            id: 'qixin',
+            name: '启信宝',
+            group: '企业查询',
+            home: 'https://www.qixin.com/',
+            search: (keyword) => `https://www.qixin.com/search?key=${keyword}`
+        }
+    ];
+
+    const DEFAULT_ENGINE_IDS = ['baidu', 'sogou', 'so360', 'bing', 'qcc'];
+    const STORAGE_KEY = 'telQueryEngines';
+    const COLUMNS_KEY = 'telQueryColumns';
+    const COLUMN_OPTIONS = [1, 2, 3, 4, 5, 10];
+    const HISTORY_KEY = 'telQueryHistory';
+    const HISTORY_LIMIT = 20;
+    const HISTORY_COLLAPSED_COUNT = 8;
+    const ENGINE_MAP = Object.fromEntries(ENGINE_LIST.map((engine) => [engine.id, engine]));
+
+    const form = document.getElementById('myform');
+    const telInput = document.getElementById('tel');
+    const framesContainer = document.querySelector('.frames-container');
+    const modalMask = document.getElementById('configMask');
+    const engineListEl = document.getElementById('engineList');
+    const engineCountEl = document.getElementById('engineCount');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const engineColumnsEl = document.getElementById('engineColumns');
+    const engineOrderEl = document.getElementById('engineOrder');
+    const historyBar = document.getElementById('historyBar');
+    const historyListEl = document.getElementById('historyList');
+    const historyClearBtn = document.getElementById('historyClearBtn');
+    const historyToggleBtn = document.getElementById('historyToggleBtn');
+
+    // 当前展示的搜索网站，顺序以 ENGINE_LIST 为准
+    let activeEngineIds = loadEngineIds();
+    // 配置面板中临时选中的搜索网站，数组顺序即页面展示顺序
+    let panelSelectedIds = [];
+    // 每排展示的网站数量
+    let engineColumns = loadEngineColumns();
+    let panelColumns = engineColumns;
+    let lastTel = '';
+    // 查询记录：{ tel, count, lastTime }，按查询次数优先排序
+    let searchHistory = loadHistory();
+    let historyExpanded = false;
+
+    /**
+     * 读取本地缓存的展示配置，缺失或无效时回退默认四个。
+     * @returns {string[]} 已启用的搜索网站 id 列表
+     */
+    function loadEngineIds() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (Array.isArray(saved)) {
+                const ids = [];
+                saved.forEach((id) => {
+                    if (ENGINE_MAP[id] && !ids.includes(id)) {
+                        ids.push(id);
+                    }
+                });
+                if (ids.length) {
+                    return ids;
+                }
+            }
+        } catch (e) {
+            // 缓存内容损坏时按未配置处理
+        }
+        return [...DEFAULT_ENGINE_IDS];
+    }
+
+    /**
+     * 读取本地缓存的每排展示数量，无效时回退 4 个。
+     * @returns {number} 每排展示数量
+     */
+    function loadEngineColumns() {
+        const saved = Number(localStorage.getItem(COLUMNS_KEY));
+        return COLUMN_OPTIONS.includes(saved) ? saved : 4;
+    }
+
+    function buildFrame(engine) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'frame-wrapper';
+
+        const title = document.createElement('div');
+        title.className = 'frame-title';
+        const link = document.createElement('a');
+        link.dataset.engine = engine.id;
+        link.href = engine.search('');
+        link.target = '_blank';
+        link.textContent = engine.name;
+        title.append('去', link, '查看');
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'dianhuacha';
+        iframe.dataset.engine = engine.id;
+        iframe.setAttribute('scrolling', 'auto');
+        iframe.src = engine.home;
+
+        wrapper.append(title, iframe);
+        return wrapper;
+    }
+
+    /**
+     * 读取本地缓存的查询记录，异常或空数据时返回空列表。
+     * @returns {{tel: string, count: number, lastTime: number}[]} 查询记录
+     */
+    function loadHistory() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(HISTORY_KEY));
+            if (Array.isArray(saved)) {
+                return saved
+                    .filter((item) => item && typeof item.tel === 'string' && item.tel)
+                    .map((item) => ({
+                        tel: item.tel,
+                        count: Number(item.count) > 0 ? Number(item.count) : 1,
+                        lastTime: Number(item.lastTime) || 0
+                    }));
+            }
+        } catch (e) {
+            // 缓存内容损坏时按无历史处理
+        }
+        return [];
+    }
+
+    function saveHistory() {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(searchHistory));
+    }
+
+    function recordHistory(tel) {
+        const existing = searchHistory.find((item) => item.tel === tel);
+        if (existing) {
+            existing.count += 1;
+            existing.lastTime = Date.now();
+        } else {
+            searchHistory.push({ tel, count: 1, lastTime: Date.now() });
+        }
+        searchHistory.sort((a, b) => b.count - a.count || b.lastTime - a.lastTime);
+        searchHistory = searchHistory.slice(0, HISTORY_LIMIT);
+        saveHistory();
+        renderHistory();
+    }
+
+    function renderHistory() {
+        historyBar.hidden = !searchHistory.length;
+        historyToggleBtn.hidden = searchHistory.length <= HISTORY_COLLAPSED_COUNT;
+        historyToggleBtn.textContent = historyExpanded ? '收起' : `展开全部（${searchHistory.length}）`;
+        const visibleItems = historyExpanded ? searchHistory : searchHistory.slice(0, HISTORY_COLLAPSED_COUNT);
+        historyListEl.innerHTML = '';
+        visibleItems.forEach((item) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'history-chip';
+            chip.title = `共查询 ${item.count} 次`;
+            const telEl = document.createElement('span');
+            telEl.textContent = item.tel;
+            const countEl = document.createElement('span');
+            countEl.className = 'history-count';
+            countEl.textContent = `×${item.count}`;
+            chip.append(telEl, countEl);
+            chip.addEventListener('click', () => {
+                telInput.value = item.tel;
+                searchTel(item.tel);
+            });
+            historyListEl.append(chip);
+        });
+    }
+
+    function applyFrameColumns(columns) {
+        framesContainer.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+    }
+
+    function renderFrames() {
+        applyFrameColumns(engineColumns);
+        framesContainer.innerHTML = '';
+        activeEngineIds.forEach((id) => {
+            framesContainer.append(buildFrame(ENGINE_MAP[id]));
+        });
+    }
+
+    /**
+     * 把电话号码写入所有搜索引擎的跳转链接与内嵌页面。
+     * @param {string} tel 已去除首尾空白的电话号码
+     * @returns {void}
+     */
+    function applyTel(tel) {
+        const keyword = encodeURIComponent(tel);
+        document.querySelectorAll('[data-engine]').forEach((el) => {
+            const url = ENGINE_MAP[el.dataset.engine].search(keyword);
+            if (el.tagName === 'A') {
+                el.href = url;
+            } else {
+                el.src = url;
+            }
+        });
+    }
+
+    function updateConfigToolbar() {
+        engineCountEl.textContent = `已选 ${panelSelectedIds.length} / ${ENGINE_LIST.length}`;
+        selectAllBtn.disabled = panelSelectedIds.length === ENGINE_LIST.length;
+        clearAllBtn.disabled = panelSelectedIds.length === 0;
+    }
+
+    function createEngineChip(engine) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'engine-chip';
+        chip.textContent = engine.name;
+        chip.classList.toggle('active', panelSelectedIds.includes(engine.id));
+        chip.addEventListener('click', () => {
+            if (panelSelectedIds.includes(engine.id)) {
+                panelSelectedIds = panelSelectedIds.filter((id) => id !== engine.id);
+            } else {
+                panelSelectedIds.push(engine.id);
+            }
+            chip.classList.toggle('active', panelSelectedIds.includes(engine.id));
+            updateConfigToolbar();
+            renderOrderPanel();
+        });
+        return chip;
+    }
+
+    function renderColumnOptions() {
+        engineColumnsEl.innerHTML = '';
+        const label = document.createElement('span');
+        label.textContent = '搜索区每排展示';
+        engineColumnsEl.append(label);
+        COLUMN_OPTIONS.forEach((count) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'column-chip';
+            chip.textContent = `${count}个`;
+            chip.classList.toggle('active', panelColumns === count);
+            chip.addEventListener('click', () => {
+                panelColumns = count;
+                applyFrameColumns(panelColumns);
+                renderConfigPanel();
+            });
+            engineColumnsEl.append(chip);
+        });
+    }
+
+    function renderConfigPanel() {
+        engineListEl.innerHTML = '';
+        renderColumnOptions();
+        // 按分组归并，分组顺序以 ENGINE_LIST 首次出现顺序为准
+        const groups = new Map();
+        ENGINE_LIST.forEach((engine) => {
+            if (!groups.has(engine.group)) {
+                groups.set(engine.group, []);
+            }
+            groups.get(engine.group).push(engine);
+        });
+        groups.forEach((engines, groupName) => {
+            const groupEl = document.createElement('div');
+            groupEl.className = 'engine-group';
+            const headEl = document.createElement('div');
+            headEl.className = 'engine-group-head';
+            const titleEl = document.createElement('div');
+            titleEl.className = 'engine-group-title';
+            titleEl.textContent = groupName;
+            const allSelected = engines.every((engine) => panelSelectedIds.includes(engine.id));
+            const groupSelectBtn = document.createElement('button');
+            groupSelectBtn.type = 'button';
+            groupSelectBtn.className = 'group-select-btn';
+            groupSelectBtn.textContent = allSelected ? '取消全选' : '全选';
+            groupSelectBtn.addEventListener('click', () => {
+                engines.forEach((engine) => {
+                    if (allSelected) {
+                        panelSelectedIds = panelSelectedIds.filter((id) => id !== engine.id);
+                    } else if (!panelSelectedIds.includes(engine.id)) {
+                        panelSelectedIds.push(engine.id);
+                    }
+                });
+                renderConfigPanel();
+            });
+            headEl.append(titleEl, groupSelectBtn);
+
+            const listEl = document.createElement('div');
+            listEl.className = 'engine-list';
+            engines.forEach((engine) => {
+                listEl.append(createEngineChip(engine));
+            });
+            groupEl.append(headEl, listEl);
+            engineListEl.append(groupEl);
+        });
+        renderOrderPanel();
+        updateConfigToolbar();
+    }
+
+    function findDropTarget(listEl, x, y, draggingEl) {
+        let closest = null;
+        Array.from(listEl.children).forEach((el) => {
+            if (el === draggingEl) {
+                return;
+            }
+            const rect = el.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const dist = Math.hypot(x - cx, y - cy);
+            if (!closest || dist < closest.dist) {
+                closest = { el, rect, cx, cy, dist };
+            }
+        });
+        return closest;
+    }
+
+    function renderOrderPanel() {
+        engineOrderEl.innerHTML = '';
+        const titleEl = document.createElement('div');
+        titleEl.className = 'engine-group-title';
+        titleEl.textContent = '展示顺序（拖动标签调整先后）';
+        engineOrderEl.append(titleEl);
+        if (!panelSelectedIds.length) {
+            const emptyEl = document.createElement('div');
+            emptyEl.className = 'order-empty';
+            emptyEl.textContent = '请先选择要展示的搜索网站';
+            engineOrderEl.append(emptyEl);
+            return;
+        }
+        const listEl = document.createElement('div');
+        listEl.className = 'order-list';
+        let draggingEl = null;
+
+        panelSelectedIds.forEach((id, index) => {
+            const chip = document.createElement('div');
+            chip.className = 'order-chip';
+            chip.draggable = true;
+            chip.dataset.id = id;
+            const indexEl = document.createElement('span');
+            indexEl.className = 'order-index';
+            indexEl.textContent = index + 1;
+            chip.append(indexEl, ENGINE_MAP[id].name);
+            chip.addEventListener('dragstart', (e) => {
+                draggingEl = chip;
+                chip.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', id);
+            });
+            chip.addEventListener('dragend', () => {
+                chip.classList.remove('dragging');
+                panelSelectedIds = Array.from(listEl.children).map((el) => el.dataset.id);
+                renderConfigPanel();
+            });
+            listEl.append(chip);
+        });
+
+        listEl.addEventListener('dragover', (e) => {
+            if (!draggingEl) {
+                return;
+            }
+            e.preventDefault();
+            const target = findDropTarget(listEl, e.clientX, e.clientY, draggingEl);
+            if (!target) {
+                return;
+            }
+            const sameRow = Math.abs(e.clientY - target.cy) < target.rect.height / 2;
+            const insertBefore = sameRow ? e.clientX < target.cx : e.clientY < target.cy;
+            if (insertBefore) {
+                if (draggingEl.nextElementSibling !== target.el) {
+                    listEl.insertBefore(draggingEl, target.el);
+                }
+            } else if (draggingEl.previousElementSibling !== target.el) {
+                listEl.insertBefore(draggingEl, target.el.nextElementSibling);
+            }
+        });
+
+        engineOrderEl.append(listEl);
+    }
+
+    function openConfig() {
+        panelSelectedIds = [...activeEngineIds];
+        panelColumns = engineColumns;
+        renderConfigPanel();
+        applyFrameColumns(panelColumns);
+        modalMask.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeConfig() {
+        applyFrameColumns(engineColumns);
+        modalMask.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+
+    function saveConfig() {
+        if (!panelSelectedIds.length) {
+            alert('至少保留1个搜索网站');
+            return;
+        }
+        activeEngineIds = [...panelSelectedIds];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(activeEngineIds));
+        engineColumns = panelColumns;
+        localStorage.setItem(COLUMNS_KEY, String(engineColumns));
+        closeConfig();
+        renderFrames();
+        if (lastTel) {
+            applyTel(lastTel);
+        }
+    }
+
+    function searchTel(tel) {
+        lastTel = tel;
+        applyTel(tel);
+        recordHistory(tel);
+    }
+
+    // input 位于 form 内，回车会直接触发 submit，无需额外监听键盘事件
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const tel = telInput.value.trim();
+        if (!tel) {
+            alert('请输入电话号码');
+            return;
+        }
+        searchTel(tel);
+    });
+
+    document.getElementById('configBtn').addEventListener('click', openConfig);
+    selectAllBtn.addEventListener('click', () => {
+        ENGINE_LIST.forEach((engine) => {
+            if (!panelSelectedIds.includes(engine.id)) {
+                panelSelectedIds.push(engine.id);
+            }
+        });
+        renderConfigPanel();
+    });
+    clearAllBtn.addEventListener('click', () => {
+        panelSelectedIds = [];
+        renderConfigPanel();
+    });
+    document.getElementById('cancelBtn').addEventListener('click', closeConfig);
+    document.getElementById('saveBtn').addEventListener('click', saveConfig);
+    modalMask.addEventListener('click', (e) => {
+        if (e.target === modalMask) {
+            closeConfig();
+        }
+    });
+
+    historyToggleBtn.addEventListener('click', () => {
+        historyExpanded = !historyExpanded;
+        renderHistory();
+    });
+    historyClearBtn.addEventListener('click', () => {
+        searchHistory = [];
+        historyExpanded = false;
+        saveHistory();
+        renderHistory();
+    });
+
+    renderFrames();
+    renderHistory();
+</script>
+</body>
+</html>
